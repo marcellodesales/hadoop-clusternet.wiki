@@ -17,14 +17,6 @@ CREATE USER 'hadoop'@'localhost' IDENTIFIED BY 'hadoop';
 GRANT ALL PRIVILEGES ON *.* TO 'hadoop'@'localhost' WITH GRANT OPTION;
 }}}
 
-Now you can login with any Linux user instead of Hadoop:
-
-{{{
-[mdesales@cu093 sql]$ hive
-Hive history file=/tmp/mdesales/hive_job_log_mdesales_201011201626_1046076545.txt
-hive> 
-}}}
-
 == Modify hive-site.xml ==
 
 To change the metastore configuration, you can specify the metastore_db path javax.jdo.option.ConnectionURL... More information at http://wiki.apache.org/hadoop/Hive/AdminManual/MetastoreAdmin.
@@ -55,6 +47,14 @@ The hive-site.xml is located at the directory "clusternet/conf" as it is version
     <value>hadoop</value>
   </property>
 </configuration>
+}}}
+
+Now you can login with any Linux user instead of Hadoop. Also, different users will use the same MySQL "hadoop" user through the CLI:
+
+{{{
+[mdesales@cu093 sql]$ hive
+Hive history file=/tmp/mdesales/hive_job_log_mdesales_201011201626_1046076545.txt
+hive> 
 }}}
 
 == Troubleshooting ==
