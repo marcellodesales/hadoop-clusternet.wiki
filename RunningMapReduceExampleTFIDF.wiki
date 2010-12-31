@@ -386,6 +386,11 @@ http://hadoop-clusternet.googlecode.com/svn-history/r36/trunk/clusternet/apps/do
 
 The input will consider the output of the previous job in the directory "2-word-counts" and output the results into the directory chosen by the user as the second parameter to the application. Actually, the user will be running this class with the hadoop client. The calculation is implemented in the Reducer class and uses a trick to get the total number of documents in the corpus: using the file-system class to retrieve the total number of documents in the directory.
 
+{{{
+ * MAP: <"word@doc1#D"> 
+ * REDUCER: <"word@doc1#D, [d/D, f/F, TF-IDF]">, <"word2@a.txt, [5/13,  34/330494, 0.0004553]"> 
+}}}
+
 Take a look at the implementation of the main method of this class to verify the arguments are used and how the configuration parameter is sent from the job to the executing Reducer class.
 
 {{{
@@ -467,7 +472,7 @@ public class WordsInCorpusTFIDF extends Configured implements Tool {
          * @param values are all the values aggregated during the mapping phase
          * @param context contains the context of the job run 
          * PRE-CONDITION: receive a list of <word, ["doc1=n1/N1", "doc2=n2/N2"]> 
-         * POST-CONDITION: <"word@doc1#D, [d/D, f/total, TF-IDF]">, <"word2@a.txt, 5/13">, <"word2@b.txt, 0/13"> 
+         * POST-CONDITION: <"word@doc1#D, [d/D, f/total, TF-IDF]">, <"word2@a.txt, [5/13,  34/330494, 0.0004553]"> 
          */
         protected void reduce(Text key, Iterable<Text> values, Context context) throws IOException,
                 InterruptedException {
