@@ -713,10 +713,10 @@ hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ jps
 It does not hurt to verify if there are errors in the logs located at the "runtime/logs" directory (the hadoop installation directory). In any case, just compile the project using ant to generate the "jar" artifact.
 
 {{{
-hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ /u1/clusternet-working/runtime/bin/hadoop jar dooplogs.jar tfidf.WordsInCorpusTFIDF /tmp/books /tmp/tfidf-result
+hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ /u1/clusternet-working/runtime/bin/hadoop jar dooplogs.jar tfidf.WordsInCorpusTFIDF books tfidf-result
 }}}
 
-The command "hadoop jar" requires a jar to be executed. Since the current directory contains the "dooplogs.jar", we just provide the name. Then, comes the name of the complete name of the class include the package, or tfidf.WordsInCorpusTFIDF. The following last parameters are passed to the class in the main method.
+The command "hadoop jar" requires a jar to be executed. Since the current directory contains the "dooplogs.jar", we just provide the name. Then, comes the name of the complete name of the class include the package, or tfidf.WordsInCorpusTFIDF. The following last parameters are passed as the HDFS directories where the input is located and the name of the output directory where the result will be placed.
 
 The command above will be executed by Hadoop following the configuration located at runtime/conf/core-site.xml. If you want to override the execution to use another location other than the one used in the main configuration, you can provide the optional parameter "-conf" with the path to the configuration. More information about this at [DebuggingJobsUsingEclipse debugging information on Eclipse]. The one below uses the local  file-system with the input of the books.
 
