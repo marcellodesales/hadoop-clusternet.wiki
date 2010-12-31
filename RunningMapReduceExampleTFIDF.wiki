@@ -750,7 +750,18 @@ drwxrwxrwt 28 root   root      4096 2010-12-31 13:40 ..
 
 === Results of the execution ===
 
-As described above, the execution of the Job will trigger 2 other jobs. They will output their results after their execution. Considering the input above the first input, the second input will be located at "1-word-freq", where the results are placed in the artifact "part-r-00000". Along with it, Hadoop created files related to the synchronization of its execution such as the CRC checksum of the data replicated in the cluster. Let's see the list of artifacts resulting from the first job:
+As described above, the execution of the Job will trigger 2 other jobs. Each of them will create the directories described above. Let's see the result running Hadoop in the cluster:
+
+{{{
+hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ /u1/clusternet-working/runtime/bin/hadoop fs -ls 
+Found 4 items
+drwxr-xr-x   - hadoop supergroup          0 2010-12-31 15:20 /user/hadoop/1-word-freq
+drwxr-xr-x   - hadoop supergroup          0 2010-12-31 15:21 /user/hadoop/2-word-counts
+drwxr-xr-x   - hadoop supergroup          0 2010-12-31 15:08 /user/hadoop/books
+drwxr-xr-x   - hadoop supergroup          0 2010-12-31 15:21 /user/hadoop/tfidf-result
+}}}
+
+The output is similar when running the command using the local file-system. They will output their results after their execution. Considering the input above the first input, the second input will be located at "1-word-freq", where the results are placed in the artifact "part-r-00000". Along with it, Hadoop created files related to the synchronization of its execution such as the CRC checksum of the data replicated in the cluster. Let's see the list of artifacts resulting from the first job:
 
 {{{
 hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ ls -la 1-word-freq/
