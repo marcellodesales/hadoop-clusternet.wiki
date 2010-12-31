@@ -41,7 +41,32 @@ occurrences within a document and increases with the rarity of the term in the c
 
 == The input data ==
 
-We are going to use ascii books downloaded from the Gutenberg project.
+We are going to use ascii books downloaded from the Gutenberg project. If you want to run them from the local file-system, then you just simply need to use a configuration parameter "local" mapred.job.tracker, and the "file:///" to the fs.default.name one.
+
+If you are going to run the jobs using the hadoop cluster, then you need first to push the data into the cluster HDFS using the command "hadoop fs -copyFromLocal".
+
+{{{
+hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ /u1/clusternet-working/runtime/bin/hadoop fs -copyFromLocal /tmp/books/ books
+}}}
+
+Then, you can verify if the directory and its contents were uploaded into HDFS:
+
+{{{
+hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ /u1/clusternet-working/runtime/bin/hadoop fs -ls books
+Found 10 items
+-rw-r--r--   1 hadoop supergroup     597586 2010-12-31 15:08 /user/hadoop/books/adventures-huckleberry-finn.txt
+-rw-r--r--   1 hadoop supergroup     874598 2010-12-31 15:08 /user/hadoop/books/dracula-bram-stoker.txt
+-rw-r--r--   1 hadoop supergroup    3322643 2010-12-31 15:08 /user/hadoop/books/les-liserables.txt
+-rw-r--r--   1 hadoop supergroup     704139 2010-12-31 15:08 /user/hadoop/books/pride-prejudice.txt
+-rw-r--r--   1 hadoop supergroup     590077 2010-12-31 15:08 /user/hadoop/books/the-adventures-sherlock-holmes.txt
+-rw-r--r--   1 hadoop supergroup    4445256 2010-12-31 15:08 /user/hadoop/books/the-bible-old-new-testments.txt
+-rw-r--r--   1 hadoop supergroup    2685984 2010-12-31 15:08 /user/hadoop/books/the-count-of-monte-cristo.txt
+-rw-r--r--   1 hadoop supergroup    1423801 2010-12-31 15:08 /user/hadoop/books/the-notebooks-leonardo-da-vinci.txt
+-rw-r--r--   1 hadoop supergroup    1346250 2010-12-31 15:08 /user/hadoop/books/the-three-musketeers.txt
+-rw-r--r--   1 hadoop supergroup    1573112 2010-12-31 15:08 /user/hadoop/books/ulisses.txt
+}}}
+
+Depending on each of those, you may choose to use the configuration described above.
 
 == Planning the Jobs ==
 
