@@ -712,43 +712,15 @@ hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ jps
 
 It does not hurt to verify if there are errors in the logs located at the "runtime/logs" directory (the hadoop installation directory). In any case, just compile the project using ant to generate the "jar" artifact.
 
+=== Running in the Cluster ===
+
 {{{
 hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ /u1/clusternet-working/runtime/bin/hadoop jar dooplogs.jar tfidf.WordsInCorpusTFIDF books tfidf-result
 }}}
 
 The command "hadoop jar" requires a jar to be executed. Since the current directory contains the "dooplogs.jar", we just provide the name. Then, comes the name of the complete name of the class include the package, or tfidf.WordsInCorpusTFIDF. The following last parameters are passed as the HDFS directories where the input is located and the name of the output directory where the result will be placed.
 
-The command above will be executed by Hadoop following the configuration located at runtime/conf/core-site.xml. If you want to override the execution to use another location other than the one used in the main configuration, you can provide the optional parameter "-conf" with the path to the configuration. More information about this at [DebuggingJobsUsingEclipse debugging information on Eclipse]. The one below uses the local  file-system with the input of the books.
-
-{{{
-hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ /u1/clusternet-working/runtime/bin/hadoop jar dooplogs.jar tfidf.WordsInCorpusTFIDF -conf 
-/u1/clusternet-working/conf/hadoop-local.xml /tmp/books /tmp/tfidf-result
-10/12/31 13:35:35 INFO jvm.JvmMetrics: Initializing JVM Metrics with processName=JobTracker, sessionId=
-10/12/31 13:35:35 INFO input.FileInputFormat: Total input paths to process : 10
-10/12/31 13:35:36 INFO mapred.JobClient: Running job: job_local_0001
-10/12/31 13:35:36 INFO mapred.MapTask: io.sort.mb = 100
-}}}
-
-The contents of the directory "/tmp/books" consist of the ascii-based books in txt format. They are provided to the Hadoop during runtime.
-
-{{{
-hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ ls -la /tmp/books/
-total 17180
-drwxr-xr-x  2 hadoop hadoop    4096 2010-12-31 08:23 .
-drwxrwxrwt 28 root   root      4096 2010-12-31 13:40 ..
--rwxr-xr-x  1 hadoop hadoop  597586 2010-12-31 08:23 adventures-huckleberry-finn.txt
--rwxr-xr-x  1 hadoop hadoop  874598 2010-12-31 08:23 dracula-bram-stoker.txt
--rwxr-xr-x  1 hadoop hadoop 3322643 2010-12-31 08:23 les-liserables.txt
--rwxr-xr-x  1 hadoop hadoop  704139 2010-12-31 08:23 pride-prejudice.txt
--rwxr-xr-x  1 hadoop hadoop  590077 2010-12-31 08:23 the-adventures-sherlock-holmes.txt
--rwxr-xr-x  1 hadoop hadoop 4445256 2010-12-31 08:23 the-bible-old-new-testments.txt
--rwxr-xr-x  1 hadoop hadoop 2685984 2010-12-31 08:23 the-count-of-monte-cristo.txt
--rwxr-xr-x  1 hadoop hadoop 1423801 2010-12-31 08:23 the-notebooks-leonardo-da-vinci.txt
--rwxr-xr-x  1 hadoop hadoop 1346250 2010-12-31 08:23 the-three-musketeers.txt
--rwxr-xr-x  1 hadoop hadoop 1573112 2010-12-31 08:23 ulisses.txt
-}}}
-
-Running the same job in the cluster, we would see a shorter output in the terminal:
+Running the same job in the cluster, we would see a shorter output in the terminal. While the command is executed, you can go to the Hadoop MapReduce Web UI at http://localhost:50030/:
 
 {{{
 hadoop@puppet-master:/u1/clusternet/apps/dooplogs$ /u1/clusternet/runtime/bin/hadoop jar dooplogs.jar tfidf.WordsInCorpusTFIDF books tfidf-result
@@ -860,6 +832,38 @@ hadoop@puppet-master:/u1/clusternet/apps/dooplogs$ /u1/clusternet/runtime/bin/ha
 }}}
 
 The JOB ID is "job_201012310820_0001" and is useful to look for problems in the logs. Although the first job processed 373881 words, as "Map input records=373881", the output was 135349 terms, as "Reduce output records=135349". That means that 238532 terms were filtered as stopwords or irregular terms. For this reason, the second and third jobs identified by "job_201012310820_0002" and "job_201012310820_0003" respectively, maintained their map and reduce input and output records constant in 135349 as they don't filter records whatsoever.
+
+=== Running in the local file-system ===
+
+The command above will be executed by Hadoop following the configuration located at runtime/conf/core-site.xml. If you want to override the execution to use another location other than the one used in the main configuration, you can provide the optional parameter "-conf" with the path to the configuration. More information about this at [DebuggingJobsUsingEclipse debugging information on Eclipse] as it is also useful for debugging the execution of Hadoop using the Eclipse Debugger. The one below uses the local  file-system with the input of the books.
+
+{{{
+hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ /u1/clusternet-working/runtime/bin/hadoop jar dooplogs.jar tfidf.WordsInCorpusTFIDF -conf 
+/u1/clusternet-working/conf/hadoop-local.xml /tmp/books /tmp/tfidf-result
+10/12/31 13:35:35 INFO jvm.JvmMetrics: Initializing JVM Metrics with processName=JobTracker, sessionId=
+10/12/31 13:35:35 INFO input.FileInputFormat: Total input paths to process : 10
+10/12/31 13:35:36 INFO mapred.JobClient: Running job: job_local_0001
+10/12/31 13:35:36 INFO mapred.MapTask: io.sort.mb = 100
+}}}
+
+The contents of the directory "/tmp/books" consist of the ascii-based books in txt format. They are provided to the Hadoop during runtime.
+
+{{{
+hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ ls -la /tmp/books/
+total 17180
+drwxr-xr-x  2 hadoop hadoop    4096 2010-12-31 08:23 .
+drwxrwxrwt 28 root   root      4096 2010-12-31 13:40 ..
+-rwxr-xr-x  1 hadoop hadoop  597586 2010-12-31 08:23 adventures-huckleberry-finn.txt
+-rwxr-xr-x  1 hadoop hadoop  874598 2010-12-31 08:23 dracula-bram-stoker.txt
+-rwxr-xr-x  1 hadoop hadoop 3322643 2010-12-31 08:23 les-liserables.txt
+-rwxr-xr-x  1 hadoop hadoop  704139 2010-12-31 08:23 pride-prejudice.txt
+-rwxr-xr-x  1 hadoop hadoop  590077 2010-12-31 08:23 the-adventures-sherlock-holmes.txt
+-rwxr-xr-x  1 hadoop hadoop 4445256 2010-12-31 08:23 the-bible-old-new-testments.txt
+-rwxr-xr-x  1 hadoop hadoop 2685984 2010-12-31 08:23 the-count-of-monte-cristo.txt
+-rwxr-xr-x  1 hadoop hadoop 1423801 2010-12-31 08:23 the-notebooks-leonardo-da-vinci.txt
+-rwxr-xr-x  1 hadoop hadoop 1346250 2010-12-31 08:23 the-three-musketeers.txt
+-rwxr-xr-x  1 hadoop hadoop 1573112 2010-12-31 08:23 ulisses.txt
+}}}
 
 === Results of the execution ===
 
