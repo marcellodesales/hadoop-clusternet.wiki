@@ -1,4 +1,5 @@
 #summary This wiki describes steps to debug hadoop jobs using Eclipse.
+#labels debug,hadoop,eclipse
 
 = Introduction =
 
@@ -119,4 +120,6 @@ Listening for transport dt_socket at address: 8000
 ...
 }}}
 
-From this point on, the execution of the job will be suspended in the face of any breakpoint you have added into you classes.
+From this point on, the execution of the job will be suspended in the face of any breakpoint you have added into you classes. The following screenshot shows the breakpoint added to the WordsForDocsReducer class during the execution of the job above on port 5000.
+
+http://hadoop-clusternet.googlecode.com/svn-history/r32/trunk/clusternet/docs/hadoop-clusternet-eclipse-debugger.png
