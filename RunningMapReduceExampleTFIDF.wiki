@@ -696,7 +696,8 @@ The command "hadoop jar" requires a jar to be executed. Since the current direct
 The command above will be executed by Hadoop following the configuration located at runtime/conf/core-site.xml. If you want to override the execution to use another location other than the one used in the main configuration, you can provide the optional parameter "-conf" with the path to the configuration. More information about this at [DebuggingJobsUsingEclipse debugging information on Eclipse]. The one below uses the local  file-system with the input of the books.
 
 {{{
-hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ /u1/clusternet-working/runtime/bin/hadoop jar dooplogs.jar tfidf.WordsInCorpusTFIDF -conf /u1/clusternet-working/conf/hadoop-local.xml /tmp/books /tmp/tfidf-result
+hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ /u1/clusternet-working/runtime/bin/hadoop jar dooplogs.jar tfidf.WordsInCorpusTFIDF -conf 
+/u1/clusternet-working/conf/hadoop-local.xml /tmp/books /tmp/tfidf-result
 10/12/31 13:35:35 INFO jvm.JvmMetrics: Initializing JVM Metrics with processName=JobTracker, sessionId=
 10/12/31 13:35:35 INFO input.FileInputFormat: Total input paths to process : 10
 10/12/31 13:35:36 INFO mapred.JobClient: Running job: job_local_0001
