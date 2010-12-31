@@ -34,7 +34,8 @@ The strategy for testing MapReduce jobs locally is to first create unit tests fo
 In order to provide this configuration during the Hadoop job submission, you can provide the configuration as a parameter to the job submission as follows:
 
 {{{
-hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ /u1/clusternet-working/runtime/bin/hadoop jar dooplogs.jar tfidf.WordsInCorpusTFIDF -conf /u1/clusternet-working/conf/hadoop-local.xml /tmp/books /tmp/tfidf-result
+hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ /u1/clusternet-working/runtime/bin/hadoop jar dooplogs.jar tfidf.WordsInCorpusTFIDF 
+-conf /u1/clusternet-working/conf/hadoop-local.xml /tmp/books /tmp/tfidf-result
 }}}
 
 The execution of the Hadoop job will now use the class "mapred.LocalJobRunner", which will be running the job using the local file-system as specified by the configuration parameter "fs.default.name" along with the job tracker "mapred.job.tracker". The output of the command must be similar to the following:
@@ -75,18 +76,19 @@ The execution of the Hadoop job will now use the class "mapred.LocalJobRunner", 
 In order to configure the mapred.LocalJobRunner thread to be intercepted by a debugger, you may need to configure the environment variable "HADOOP_OPTS" with the debugging information.
 
 {{{
-export HADOOP_OPTS="-agentlib:jdwp=transport=dt_socket,server=y,suspend=y,address=8000"
+export HADOOP_OPTS="-agentlib:jdwp=transport=dt_socket,server=y,suspend=y,address=5000"
 }}}
 
-The environment variable "HADOOP_OPTS" will be captured by any execution from "runtime/bin/hadoop" command, and therefore, **you may only execute it when submitting a Hadoop job.**The option interested for you to debug the job on Eclipse is the "address=8000". Change the port number as your preference. The option "suspend=y" tells the JVM to suspend its execution until a debugger have been attached to the executing job at the given port number.
+The environment variable "HADOOP_OPTS" will be captured by any execution from "runtime/bin/hadoop" command, and therefore, **you may only execute it when submitting a Hadoop job.**The option interested for you to debug the job on Eclipse is the "address=5000". Change the port number as your preference. The option "suspend=y" tells the JVM to suspend its execution until a debugger have been attached to the executing job at the given port number.
 
 Running the command in the terminal and verifying its value:
 
 {{{
-hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ export HADOOP_OPTS="-agentlib:jdwp=transport=dt_socket,server=y,suspend=y,address=8000"
+hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ 
+export HADOOP_OPTS="-agentlib:jdwp=transport=dt_socket,server=y,suspend=y,address=5000"
 
 hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ echo $HADOOP_OPTS
--agentlib:jdwp=transport=dt_socket,server=y,suspend=y,address=8000
+-agentlib:jdwp=transport=dt_socket,server=y,suspend=y,address=5000
 }}}
 
 == Starting the Suspended Hadoop MapReduce Job"
@@ -94,8 +96,9 @@ hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ echo $HADOOP_OPTS
 After you have configured the HADOOP_OPTS environment variable, you can submit the hadoop job using the regular command. For instance, try running the TF-IDF example as follows:
 
 {{{
-hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ /u1/clusternet-working/runtime/bin/hadoop jar dooplogs.jar tfidf.WordsInCorpusTFIDF -conf /u1/clusternet-working/conf/hadoop-local.xml /tmp/books /tmp/tfidf-result
-Listening for transport dt_socket at address: 8000
+hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ /u1/clusternet-working/runtime/bin/hadoop jar dooplogs.jar tfidf.WordsInCorpusTFIDF 
+-conf /u1/clusternet-working/conf/hadoop-local.xml /tmp/books /tmp/tfidf-result
+Listening for transport dt_socket at address: 5000
 }}}
 
 == Configuring Eclipse ==
@@ -109,8 +112,9 @@ http://www.ibm.com/developerworks/library/os-ecbug/fig10.jpg
 Once you click in the button "Debug", the debugger will be attached to the Hadoop job you have submitted and the execution of the job will continue.
 
 {{{
-hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ /u1/clusternet-working/runtime/bin/hadoop jar dooplogs.jar tfidf.WordsInCorpusTFIDF -conf /u1/clusternet-working/conf/hadoop-local.xml /tmp/books /tmp/tfidf-result
-Listening for transport dt_socket at address: 8000
+hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ /u1/clusternet-working/runtime/bin/hadoop jar dooplogs.jar tfidf.WordsInCorpusTFIDF 
+-conf /u1/clusternet-working/conf/hadoop-local.xml /tmp/books /tmp/tfidf-result
+Listening for transport dt_socket at address: 5000
 
 10/12/31 09:32:40 INFO jvm.JvmMetrics: Initializing JVM Metrics with processName=JobTracker, sessionId=
 10/12/31 09:32:40 INFO input.FileInputFormat: Total input paths to process : 10
