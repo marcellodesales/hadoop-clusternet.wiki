@@ -748,6 +748,119 @@ drwxrwxrwt 28 root   root      4096 2010-12-31 13:40 ..
 -rwxr-xr-x  1 hadoop hadoop 1573112 2010-12-31 08:23 ulisses.txt
 }}}
 
+Running the same job in the cluster, we would see a shorter output in the terminal:
+
+{{{
+hadoop@puppet-master:/u1/clusternet/apps/dooplogs$ /u1/clusternet/runtime/bin/hadoop jar dooplogs.jar tfidf.WordsInCorpusTFIDF books tfidf-result
+10/12/31 15:19:00 INFO input.FileInputFormat: Total input paths to process : 10
+10/12/31 15:19:00 INFO mapred.JobClient: Running job: job_201012310820_0001
+10/12/31 15:19:01 INFO mapred.JobClient:  map 0% reduce 0%
+10/12/31 15:19:25 INFO mapred.JobClient:  map 20% reduce 0%
+10/12/31 15:19:40 INFO mapred.JobClient:  map 39% reduce 6%
+10/12/31 15:19:45 INFO mapred.JobClient:  map 40% reduce 6%
+10/12/31 15:19:54 INFO mapred.JobClient:  map 40% reduce 13%
+10/12/31 15:20:00 INFO mapred.JobClient:  map 60% reduce 13%
+10/12/31 15:20:09 INFO mapred.JobClient:  map 60% reduce 20%
+10/12/31 15:20:12 INFO mapred.JobClient:  map 80% reduce 20%
+10/12/31 15:20:21 INFO mapred.JobClient:  map 80% reduce 26%
+10/12/31 15:20:24 INFO mapred.JobClient:  map 100% reduce 26%
+10/12/31 15:20:39 INFO mapred.JobClient:  map 100% reduce 100%
+10/12/31 15:20:41 INFO mapred.JobClient: Job complete: job_201012310820_0001
+10/12/31 15:20:41 INFO mapred.JobClient: Counters: 22
+10/12/31 15:20:41 INFO mapred.JobClient:   Job Counters 
+10/12/31 15:20:41 INFO mapred.JobClient:     Launched reduce tasks=1
+10/12/31 15:20:41 INFO mapred.JobClient:     SLOTS_MILLIS_MAPS=139896
+10/12/31 15:20:41 INFO mapred.JobClient:     Total time spent by all reduces waiting after reserving slots (ms)=0
+10/12/31 15:20:41 INFO mapred.JobClient:     Total time spent by all maps waiting after reserving slots (ms)=0
+10/12/31 15:20:41 INFO mapred.JobClient:     Launched map tasks=10
+10/12/31 15:20:41 INFO mapred.JobClient:     Data-local map tasks=10
+10/12/31 15:20:41 INFO mapred.JobClient:     SLOTS_MILLIS_REDUCES=71195
+10/12/31 15:20:41 INFO mapred.JobClient:   FileSystemCounters
+10/12/31 15:20:41 INFO mapred.JobClient:     FILE_BYTES_READ=117654522
+10/12/31 15:20:41 INFO mapred.JobClient:     HDFS_BYTES_READ=17564801
+10/12/31 15:20:41 INFO mapred.JobClient:     FILE_BYTES_WRITTEN=190804480
+10/12/31 15:20:41 INFO mapred.JobClient:     HDFS_BYTES_WRITTEN=4715550
+10/12/31 15:20:41 INFO mapred.JobClient:   Map-Reduce Framework
+10/12/31 15:20:41 INFO mapred.JobClient:     Reduce input groups=135349
+10/12/31 15:20:41 INFO mapred.JobClient:     Combine output records=0
+10/12/31 15:20:41 INFO mapred.JobClient:     Map input records=373881
+10/12/31 15:20:41 INFO mapred.JobClient:     Reduce shuffle bytes=70086536
+10/12/31 15:20:41 INFO mapred.JobClient:     Reduce output records=135349
+10/12/31 15:20:41 INFO mapred.JobClient:     Spilled Records=4899461
+10/12/31 15:20:41 INFO mapred.JobClient:     Map output bytes=69370630
+10/12/31 15:20:41 INFO mapred.JobClient:     Combine input records=0
+10/12/31 15:20:41 INFO mapred.JobClient:     Map output records=1889474
+10/12/31 15:20:41 INFO mapred.JobClient:     SPLIT_RAW_BYTES=1355
+10/12/31 15:20:41 INFO mapred.JobClient:     Reduce input records=1889474
+10/12/31 15:20:41 INFO input.FileInputFormat: Total input paths to process : 1
+10/12/31 15:20:41 INFO mapred.JobClient: Running job: job_201012310820_0002
+10/12/31 15:20:42 INFO mapred.JobClient:  map 0% reduce 0%
+10/12/31 15:20:53 INFO mapred.JobClient:  map 100% reduce 0%
+10/12/31 15:21:08 INFO mapred.JobClient:  map 100% reduce 100%
+10/12/31 15:21:10 INFO mapred.JobClient: Job complete: job_201012310820_0002
+10/12/31 15:21:10 INFO mapred.JobClient: Counters: 22
+10/12/31 15:21:10 INFO mapred.JobClient:   Job Counters 
+10/12/31 15:21:10 INFO mapred.JobClient:     Launched reduce tasks=1
+10/12/31 15:21:10 INFO mapred.JobClient:     SLOTS_MILLIS_MAPS=8562
+10/12/31 15:21:10 INFO mapred.JobClient:     Total time spent by all reduces waiting after reserving slots (ms)=0
+10/12/31 15:21:10 INFO mapred.JobClient:     Total time spent by all maps waiting after reserving slots (ms)=0
+10/12/31 15:21:10 INFO mapred.JobClient:     Launched map tasks=1
+10/12/31 15:21:10 INFO mapred.JobClient:     Data-local map tasks=1
+10/12/31 15:21:10 INFO mapred.JobClient:     SLOTS_MILLIS_REDUCES=12250
+10/12/31 15:21:10 INFO mapred.JobClient:   FileSystemCounters
+10/12/31 15:21:10 INFO mapred.JobClient:     FILE_BYTES_READ=4986254
+10/12/31 15:21:10 INFO mapred.JobClient:     HDFS_BYTES_READ=4715678
+10/12/31 15:21:10 INFO mapred.JobClient:     FILE_BYTES_WRITTEN=9972540
+10/12/31 15:21:10 INFO mapred.JobClient:     HDFS_BYTES_WRITTEN=5632889
+10/12/31 15:21:10 INFO mapred.JobClient:   Map-Reduce Framework
+10/12/31 15:21:10 INFO mapred.JobClient:     Reduce input groups=10
+10/12/31 15:21:10 INFO mapred.JobClient:     Combine output records=0
+10/12/31 15:21:10 INFO mapred.JobClient:     Map input records=135349
+10/12/31 15:21:10 INFO mapred.JobClient:     Reduce shuffle bytes=0
+10/12/31 15:21:10 INFO mapred.JobClient:     Reduce output records=135349
+10/12/31 15:21:10 INFO mapred.JobClient:     Spilled Records=270698
+10/12/31 15:21:10 INFO mapred.JobClient:     Map output bytes=4715550
+10/12/31 15:21:10 INFO mapred.JobClient:     Combine input records=0
+10/12/31 15:21:10 INFO mapred.JobClient:     Map output records=135349
+10/12/31 15:21:10 INFO mapred.JobClient:     SPLIT_RAW_BYTES=128
+10/12/31 15:21:10 INFO mapred.JobClient:     Reduce input records=135349
+10/12/31 15:21:11 INFO input.FileInputFormat: Total input paths to process : 1
+10/12/31 15:21:11 INFO mapred.JobClient: Running job: job_201012310820_0003
+10/12/31 15:21:12 INFO mapred.JobClient:  map 0% reduce 0%
+10/12/31 15:21:24 INFO mapred.JobClient:  map 100% reduce 0%
+10/12/31 15:21:39 INFO mapred.JobClient:  map 100% reduce 82%
+10/12/31 15:21:45 INFO mapred.JobClient:  map 100% reduce 100%
+10/12/31 15:21:47 INFO mapred.JobClient: Job complete: job_201012310820_0003
+10/12/31 15:21:47 INFO mapred.JobClient: Counters: 22
+10/12/31 15:21:47 INFO mapred.JobClient:   Job Counters 
+10/12/31 15:21:47 INFO mapred.JobClient:     Launched reduce tasks=1
+10/12/31 15:21:47 INFO mapred.JobClient:     SLOTS_MILLIS_MAPS=8646
+10/12/31 15:21:47 INFO mapred.JobClient:     Total time spent by all reduces waiting after reserving slots (ms)=0
+10/12/31 15:21:47 INFO mapred.JobClient:     Total time spent by all maps waiting after reserving slots (ms)=0
+10/12/31 15:21:47 INFO mapred.JobClient:     Launched map tasks=1
+10/12/31 15:21:47 INFO mapred.JobClient:     Data-local map tasks=1
+10/12/31 15:21:47 INFO mapred.JobClient:     SLOTS_MILLIS_REDUCES=18595
+10/12/31 15:21:47 INFO mapred.JobClient:   FileSystemCounters
+10/12/31 15:21:47 INFO mapred.JobClient:     FILE_BYTES_READ=5903593
+10/12/31 15:21:47 INFO mapred.JobClient:     HDFS_BYTES_READ=5633019
+10/12/31 15:21:47 INFO mapred.JobClient:     FILE_BYTES_WRITTEN=11807218
+10/12/31 15:21:47 INFO mapred.JobClient:     HDFS_BYTES_WRITTEN=8483347
+10/12/31 15:21:47 INFO mapred.JobClient:   Map-Reduce Framework
+10/12/31 15:21:47 INFO mapred.JobClient:     Reduce input groups=57420
+10/12/31 15:21:47 INFO mapred.JobClient:     Combine output records=0
+10/12/31 15:21:47 INFO mapred.JobClient:     Map input records=135349
+10/12/31 15:21:47 INFO mapred.JobClient:     Reduce shuffle bytes=5903593
+10/12/31 15:21:47 INFO mapred.JobClient:     Reduce output records=135349
+10/12/31 15:21:47 INFO mapred.JobClient:     Spilled Records=270698
+10/12/31 15:21:47 INFO mapred.JobClient:     Map output bytes=5632889
+10/12/31 15:21:47 INFO mapred.JobClient:     Combine input records=0
+10/12/31 15:21:47 INFO mapred.JobClient:     Map output records=135349
+10/12/31 15:21:47 INFO mapred.JobClient:     SPLIT_RAW_BYTES=130
+10/12/31 15:21:47 INFO mapred.JobClient:     Reduce input records=135349
+}}}
+
+The JOB ID is "job_201012310820_0001" and is useful to look for problems in the logs. Although the first job processed 373881 words, as "Map input records=373881", the output was 135349 terms, as "Reduce output records=135349". That means that 238532 terms were filtered as stopwords or irregular terms. For this reason, the second and third jobs identified by "job_201012310820_0002" and "job_201012310820_0003" respectively, maintained their map and reduce input and output records constant in 135349 as they don't filter records whatsoever.
+
 === Results of the execution ===
 
 As described above, the execution of the Job will trigger 2 other jobs. Each of them will create the directories described above. Let's see the result running Hadoop in the cluster:
