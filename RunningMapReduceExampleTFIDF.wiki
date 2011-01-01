@@ -710,7 +710,29 @@ hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ jps
 6683 SecondaryNameNode
 }}}
 
-It does not hurt to verify if there are errors in the logs located at the "runtime/logs" directory (the hadoop installation directory). In any case, just compile the project using ant to generate the "jar" artifact.
+It does not hurt to verify if there are errors in the logs located at the "runtime/logs" directory (the hadoop installation directory). In any case, just compile the project using ant to generate the "jar" artifact. 
+
+Finally, you can verify if the processes are running in the appropriate Hadoop ports: 50030, 50070, and so on.
+
+{{{
+hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ netstat -plten | grep java
+(Not all processes could be identified, non-owned process info
+ will not be shown, you would have to be root to see it all.)
+tcp        0      0 0.0.0.0:55825           0.0.0.0:*               LISTEN      1001       91130       6494/java       
+tcp        0      0 127.0.0.1:60725         0.0.0.0:*               LISTEN      1001       92311       6948/java       
+tcp        0      0 0.0.0.0:50070           0.0.0.0:*               LISTEN      1001       91591       6312/java       
+tcp        0      0 0.0.0.0:40793           0.0.0.0:*               LISTEN      1001       91722       6766/java       
+tcp        0      0 0.0.0.0:50010           0.0.0.0:*               LISTEN      1001       92150       6494/java       
+tcp        0      0 0.0.0.0:50075           0.0.0.0:*               LISTEN      1001       92192       6494/java       
+tcp        0      0 0.0.0.0:50432           0.0.0.0:*               LISTEN      1001       90820       6312/java       
+tcp        0      0 0.0.0.0:50020           0.0.0.0:*               LISTEN      1001       92318       6494/java       
+tcp        0      0 192.168.48.4:54310      0.0.0.0:*               LISTEN      1001       91004       6312/java       
+tcp        0      0 192.168.48.4:54311      0.0.0.0:*               LISTEN      1001       91885       6766/java       
+tcp        0      0 0.0.0.0:50090           0.0.0.0:*               LISTEN      1001       92152       6683/java       
+tcp        0      0 0.0.0.0:55051           0.0.0.0:*               LISTEN      1001       91589       6683/java       
+tcp        0      0 0.0.0.0:50060           0.0.0.0:*               LISTEN      1001       92186       6948/java       
+tcp        0      0 0.0.0.0:50030           0.0.0.0:*               LISTEN      1001       92157       6766/java
+}}}
 
 === Running in the Cluster ===
 
