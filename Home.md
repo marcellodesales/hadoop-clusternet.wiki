@@ -1,19 +1,17 @@
-#summary This document describes how to run the TF-IDF MapReduce example against ascii books.
-#labels mapreduce,hadoop,execution
 
-= Introduction =
+# Introduction 
 
 The first application written with Clusternet was an example to produce weights for terms in a corpus of ascii books. The example is developed using 3 steps to transform the results in separate MapReduce Jobs. This example can actually be run in any Hadoop cluster.
 
-== TF-IDF Algorithm ==
+## TF-IDF Algorithm 
 
 The term frequency, inverted document frequency is a well-known information retrieval algorithm for giving weights for terms of documents. It is important to note that the algorithm must not consider stop words, and for this reason, we will be using filtering the terms in the input for the algorithm with the Google Stop words. The algorithm is described as follows:
 
-{{{
+```
 weight(t,d) = tf * idf
 tf = # terms t in (d) / total # of terms in (d) = tf
 idf = log_10( # documents in Corpus / df (t) ) = log_10(N/dft)
-}}}
+```
 
 _
 The term frequency of term (t) in document (d) is defined as the number of times that (t) occurs in (d). We want to use tf when computing query-document match scores. But how? Raw term frequency is not what we want: A document with 10 occurrences of the term is more relevant than a document with one occurrence of the term. But not 10 times more relevant. Relevance does not increase proportionally with term frequency._
@@ -24,19 +22,19 @@ _Consider a query term that is frequent in the collection (e.g., high, increase,
 
 _idf (inverse document frequency) of (t) is use log(N/dft) instead of N/dft to “dampen” the effect of idf. The tf-idf weight of a term is the product of its tf weight and its idf weight. Best known weighting scheme in information retrieval. Note: the “-” in tf-idf is a hyphen, not a minus sign! tf-idf weighting increases with the number of occurrences within a document and increases with the rarity of the term in the collection._
 
-== The input data ==
+## The input data 
 
 We are going to use ascii books downloaded from the Gutenberg project. If you want to run them from the local file-system, then you just simply need to use a configuration parameter "local" mapred.job.tracker, and the "file:///" to the fs.default.name one.
 
 If you are going to run the jobs using the hadoop cluster, then you need first to push the data into the cluster HDFS using the command "hadoop fs -copyFromLocal".
 
-{{{
+```
 hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ /u1/clusternet-working/runtime/bin/hadoop fs -copyFromLocal /tmp/books/ books
-}}}
+```
 
 Then, you can verify if the directory and its contents were uploaded into HDFS:
 
-{{{
+```
 hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ /u1/clusternet-working/runtime/bin/hadoop fs -ls books
 Found 10 items
 -rw-r--r--   1 hadoop supergroup     597586 2010-12-31 15:08 /user/hadoop/books/adventures-huckleberry-finn.txt
@@ -49,11 +47,11 @@ Found 10 items
 -rw-r--r--   1 hadoop supergroup    1423801 2010-12-31 15:08 /user/hadoop/books/the-notebooks-leonardo-da-vinci.txt
 -rw-r--r--   1 hadoop supergroup    1346250 2010-12-31 15:08 /user/hadoop/books/the-three-musketeers.txt
 -rw-r--r--   1 hadoop supergroup    1573112 2010-12-31 15:08 /user/hadoop/books/ulisses.txt
-}}}
+```
 
 Depending on each of those, you may choose to use the configuration described above.
 
-== Planning the Jobs ==
+## Planning the Jobs 
 
 We can divide the implementation into steps for each phase. Let's take each part.
 
@@ -63,24 +61,24 @@ In order to calculate the term frequency, we need to construct the word count fo
  # Word count in documents: count the total number of terms in document
  # Total Number of documents: with the calculation of the tf-idf,
 
-=== Term Frequency ===
+### Term Frequency 
 
 The implementation of the driver, the mapper and reducer classes are located at the following URL:
 
-{{{
+```
 http://hadoop-clusternet.googlecode.com/svn-history/r36/trunk/clusternet/apps/dooplogs/src/tfidf/WordFrequenceInDocument.java
-}}}
+```
 
 The class WordFrequenceInDocument is a driver containing the Mapper and Reducer classes as static members: WordFrequenceInDocMapper and WordFrequenceInDocReducer. The idea of each of them is to get the terms in each document and count once, and then sum the total values:
 
-{{{
+```
  * MAP: [term-1, term-2, ...] book.txt -> term1@book.txt -> 1, term-2@book.txt -> 1 
  * REDUCE: [term-1@book.txt -> 23, term-2@book.txt -> 13, ...] 
-}}}
+```
 
 The implementation of the classes are below. The output of the processing will be created at the directory "1-word-freq" of the file-system selected by the configuration or overwritten by the "-conf" parameter. The Google stopwords are used to filter the input and discard any occurrence of them in the calculation. 
 
-{{{
+```
 package tfidf;
 
 import java.io.IOException;
@@ -247,24 +245,24 @@ public class WordFrequenceInDocument extends Configured implements Tool {
         System.exit(res);
     }
 }
-}}}
+```
 
-=== Word Counts in Documents ===
+### Word Counts in Documents 
 
 The implementation of the count of the words in documents reads the input from the directory "1-word-freq" created in by the execution of the previous job. The implementing class is located at the URL:
 
-{{{
+```
 http://hadoop-clusternet.googlecode.com/svn-history/r36/trunk/clusternet/apps/dooplogs/src/tfidf/WordCountsInDocuments.java
-}}}
+```
 
 The processing of the word counts is saved in the directory "2-word-counts". The counts will output the result of the total terms in each document.
 
-{{{
+```
  * MAP: [term-1@book.txt -> 23, term-2@book.txt -> 13, ...] -> book.txt->[term-1=23, term-2=13]
  * REDUCE: [term-1@book.txt, 23/TOTAL in book.txt, term-2@book.txt 13/TOTAL, ...] 
-}}}
+```
 
-{{{
+```
 package tfidf;
 
 import java.io.IOException;
@@ -384,26 +382,26 @@ public class WordCountsInDocuments extends Configured implements Tool {
         System.exit(res);
     }
 }
-}}}
+```
 
-=== Document Frequency and TF-IDF calculation ===
+### Document Frequency and TF-IDF calculation 
 
 The document frequency and the calculation of the TF-IDF is implemented in the following class:
 
-{{{
+```
 http://hadoop-clusternet.googlecode.com/svn-history/r36/trunk/clusternet/apps/dooplogs/src/tfidf/WordsInCorpusTFIDF.java
-}}}
+```
 
 The input will consider the output of the previous job in the directory "2-word-counts" and output the results into the directory chosen by the user as the second parameter to the application. Actually, the user will be running this class with the hadoop client. The calculation is implemented in the Reducer class and uses a trick to get the total number of documents in the corpus: using the file-system class to retrieve the total number of documents in the directory.
 
-{{{
+```
  * MAP: <"word@doc1#D"> 
  * REDUCER: <"word@doc1#D, [d/D, f/F, TF-IDF]">, <"word2@a.txt, [5/13,  34/330494, 0.0004553]"> 
-}}}
+```
 
 Take a look at the implementation of the main method of this class to verify the arguments are used and how the configuration parameter is sent from the job to the executing Reducer class.
 
-{{{
+```
 package tfidf;
 
 import java.io.IOException;
@@ -617,13 +615,13 @@ public class WordsInCorpusTFIDF extends Configured implements Tool {
         System.exit(res);
     }
 }
-}}}
+```
 
-== Generating the MapReduce Job "jar" ==
+## Generating the MapReduce Job "jar" 
 
 In the application directory, run the "ant" application to compile and package the MapReduce job in a "jar".
 
-{{{
+```
 hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ ant
 Buildfile: /u1/clusternet-working/apps/dooplogs/build.xml
 
@@ -643,11 +641,11 @@ jar:
 
 BUILD SUCCESSFUL
 Total time: 3 seconds
-}}}
+```
 
 The generated "dooplogs.jar" is the jar containing all the MapReduce drivers implemented. 
 
-{{{
+```
 hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ jar -tfv dooplogs.jar 
      0 Fri Dec 31 13:33:36 PST 2010 META-INF/
    106 Fri Dec 31 13:33:34 PST 2010 META-INF/MANIFEST.MF
@@ -679,13 +677,13 @@ hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ jar -tfv dooplogs.jar
   2542 Fri Dec 31 13:33:36 PST 2010 tfidf/WordsInCorpusTFIDF$WordsInCorpusTFIDFMapper.class
   4586 Fri Dec 31 13:33:36 PST 2010 tfidf/WordsInCorpusTFIDF$WordsInCorpusTFIDFReducer.class
   5122 Fri Dec 31 13:33:36 PST 2010 tfidf/WordsInCorpusTFIDF.class
-}}}
+```
 
-== Submitting the TF-IDF MapReduce job to Hadoop ==
+## Submitting the TF-IDF MapReduce job to Hadoop 
 
 Before executing the hadoop application, make sure the hadoop cluster is up and running:
 
-{{{
+```
 hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ jps
 6948 TaskTracker
 6312 NameNode
@@ -693,13 +691,13 @@ hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ jps
 18226 Jps
 6766 JobTracker
 6683 SecondaryNameNode
-}}}
+```
 
 It does not hurt to verify if there are errors in the logs located at the "runtime/logs" directory (the hadoop installation directory). In any case, just compile the project using ant to generate the "jar" artifact. 
 
 Finally, you can verify if the processes are running in the appropriate Hadoop ports: 50030, 50070, and so on.
 
-{{{
+```
 hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ netstat -plten | grep java
 (Not all processes could be identified, non-owned process info
  will not be shown, you would have to be root to see it all.)
@@ -717,19 +715,19 @@ tcp        0      0 0.0.0.0:50090           0.0.0.0:*               LISTEN      
 tcp        0      0 0.0.0.0:55051           0.0.0.0:*               LISTEN      1001       91589       6683/java       
 tcp        0      0 0.0.0.0:50060           0.0.0.0:*               LISTEN      1001       92186       6948/java       
 tcp        0      0 0.0.0.0:50030           0.0.0.0:*               LISTEN      1001       92157       6766/java
-}}}
+```
 
-=== Running in the Cluster ===
+### Running in the Cluster 
 
-{{{
+```
 hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ /u1/clusternet-working/runtime/bin/hadoop jar dooplogs.jar tfidf.WordsInCorpusTFIDF books tfidf-result
-}}}
+```
 
 The command "hadoop jar" requires a jar to be executed. Since the current directory contains the "dooplogs.jar", we just provide the name. Then, comes the name of the complete name of the class include the package, or tfidf.WordsInCorpusTFIDF. The following last parameters are passed as the HDFS directories where the input is located and the name of the output directory where the result will be placed.
 
 Running the same job in the cluster, we would see a shorter output in the terminal. While the command is executed, you can go to the Hadoop MapReduce Web UI at http://localhost:50030/:
 
-{{{
+```
 hadoop@puppet-master:/u1/clusternet/apps/dooplogs$ /u1/clusternet/runtime/bin/hadoop jar dooplogs.jar tfidf.WordsInCorpusTFIDF books tfidf-result
 10/12/31 15:19:00 INFO input.FileInputFormat: Total input paths to process : 10
 10/12/31 15:19:00 INFO mapred.JobClient: Running job: job_201012310820_0001
@@ -836,26 +834,26 @@ hadoop@puppet-master:/u1/clusternet/apps/dooplogs$ /u1/clusternet/runtime/bin/ha
 10/12/31 15:21:47 INFO mapred.JobClient:     Map output records=135349
 10/12/31 15:21:47 INFO mapred.JobClient:     SPLIT_RAW_BYTES=130
 10/12/31 15:21:47 INFO mapred.JobClient:     Reduce input records=135349
-}}}
+```
 
 The JOB ID is "job_201012310820_0001" and is useful to look for problems in the logs. Although the first job processed 373881 words, as "Map input records=373881", the output was 135349 terms, as "Reduce output records=135349". That means that 238532 terms were filtered as stopwords or irregular terms. For this reason, the second and third jobs identified by "job_201012310820_0002" and "job_201012310820_0003" respectively, maintained their map and reduce input and output records constant in 135349 as they don't filter records whatsoever.
 
-=== Running in the local file-system ===
+### Running in the local file-system 
 
 The command above will be executed by Hadoop following the configuration located at runtime/conf/core-site.xml. If you want to override the execution to use another location other than the one used in the main configuration, you can provide the optional parameter "-conf" with the path to the configuration. More information about this at [DebuggingJobsUsingEclipse debugging information on Eclipse] as it is also useful for debugging the execution of Hadoop using the Eclipse Debugger. The one below uses the local  file-system with the input of the books.
 
-{{{
+```
 hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ /u1/clusternet-working/runtime/bin/hadoop jar dooplogs.jar tfidf.WordsInCorpusTFIDF -conf 
 /u1/clusternet-working/conf/hadoop-local.xml /tmp/books /tmp/tfidf-result
-10/12/31 13:35:35 INFO jvm.JvmMetrics: Initializing JVM Metrics with processName=JobTracker, sessionId=
+10/12/31 13:35:35 INFO jvm.JvmMetrics: Initializing JVM Metrics with processName=JobTracker, sessionId
 10/12/31 13:35:35 INFO input.FileInputFormat: Total input paths to process : 10
 10/12/31 13:35:36 INFO mapred.JobClient: Running job: job_local_0001
 10/12/31 13:35:36 INFO mapred.MapTask: io.sort.mb = 100
-}}}
+```
 
 The contents of the directory "/tmp/books" consist of the ascii-based books in txt format. They are provided to the Hadoop during runtime.
 
-{{{
+```
 hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ ls -la /tmp/books/
 total 17180
 drwxr-xr-x  2 hadoop hadoop    4096 2010-12-31 08:23 .
@@ -870,24 +868,24 @@ drwxrwxrwt 28 root   root      4096 2010-12-31 13:40 ..
 -rwxr-xr-x  1 hadoop hadoop 1423801 2010-12-31 08:23 the-notebooks-leonardo-da-vinci.txt
 -rwxr-xr-x  1 hadoop hadoop 1346250 2010-12-31 08:23 the-three-musketeers.txt
 -rwxr-xr-x  1 hadoop hadoop 1573112 2010-12-31 08:23 ulisses.txt
-}}}
+```
 
-=== Results of the execution ===
+### Results of the execution 
 
 As described above, the execution of the Job will trigger 2 other jobs. Each of them will create the directories described above. Let's see the result running Hadoop in the cluster:
 
-{{{
+```
 hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ /u1/clusternet-working/runtime/bin/hadoop fs -ls 
 Found 4 items
 drwxr-xr-x   - hadoop supergroup          0 2010-12-31 15:20 /user/hadoop/1-word-freq
 drwxr-xr-x   - hadoop supergroup          0 2010-12-31 15:21 /user/hadoop/2-word-counts
 drwxr-xr-x   - hadoop supergroup          0 2010-12-31 15:08 /user/hadoop/books
 drwxr-xr-x   - hadoop supergroup          0 2010-12-31 15:21 /user/hadoop/tfidf-result
-}}}
+```
 
 The output is similar when running the command using the local file-system. They will output their results after their execution. Considering the input above the first input, the second input will be located at "1-word-freq", where the results are placed in the artifact "part-r-00000". Along with it, Hadoop created files related to the synchronization of its execution such as the CRC checksum of the data replicated in the cluster. Let's see the list of artifacts resulting from the first job:
 
-{{{
+```
 hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ ls -la 1-word-freq/
 total 4656
 drwxr-xr-x  2 hadoop hadoop    4096 2010-12-31 13:35 .
@@ -896,11 +894,11 @@ drwxrwxrwx 11 hadoop hadoop    4096 2010-12-31 13:35 ..
 -rw-r--r--  1 hadoop hadoop   36852 2010-12-31 13:35 .part-r-00000.crc
 -rwxrwxrwx  1 hadoop hadoop       0 2010-12-31 13:35 _SUCCESS
 -rw-r--r--  1 hadoop hadoop       8 2010-12-31 13:35 ._SUCCESS.crc
-}}}
+```
 
 What we are interested about is the output of the results of the job. They are located in the "parts" artifact. Let's take a look at the first step:
 
-{{{
+```
 hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ cat 1-word-freq/part-r-00000 | more
 aaron@the-bible-old-new-testments.txt	350
 aaron@the-count-of-monte-cristo.txt	1
@@ -909,18 +907,18 @@ aaronites@the-bible-old-new-testments.txt	2
 abacho@the-notebooks-leonardo-da-vinci.txt	1
 aback@dracula-bram-stoker.txt	1
 aback@les-liserables.txt	2
-}}}
+```
 
 As expected, we have the term frequency of each word in each document. Let's check if any of the stop words appeared in the result: "about" is a stopword defined above in the first mapper class:
 
-{{{
+```
 hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ grep "^about@" 1-word-freq/part-r-00000
 
-}}}
+```
 
 As expected, there aren't any occurrences of the term "about". We can count how many documents contain the term "mouse" and validate it:
 
-{{{
+```
 hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ grep "^mouse@" 1-word-freq/part-r-00000 | wc -l
 6
 hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ grep "^mouse@" 1-word-freq/part-r-00000 
@@ -930,11 +928,11 @@ mouse@the-bible-old-new-testments.txt	2
 mouse@the-count-of-monte-cristo.txt	1
 mouse@the-three-musketeers.txt	1
 mouse@ulisses.txt	3
-}}}
+```
 
 Following this execution, we can verify the second step that counts the total terms for each document. Let's take a look at the same term "mouse".
 
-{{{
+```
 hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ grep "^mouse@" 2-word-counts/part-r-00000 
 mouse@adventures-huckleberry-finn.txt	1/68340
 mouse@les-liserables.txt	14/355147
@@ -942,11 +940,11 @@ mouse@the-bible-old-new-testments.txt	2/474670
 mouse@the-count-of-monte-cristo.txt	1/290696
 mouse@the-three-musketeers.txt	1/144967
 mouse@ulisses.txt	3/174695
-}}}
+```
 
 As expected, the total number of terms in a give document is repeated for each entry of the result. A more popular word "house" appears with more frequency in all documents in the corpus:
 
-{{{
+```
 hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ grep "^house@" 2-word-counts/part-r-00000 | wc -l
 10
 hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ grep "^house@" 2-word-counts/part-r-00000 
@@ -960,11 +958,11 @@ house@the-count-of-monte-cristo.txt	522/290696
 house@the-notebooks-leonardo-da-vinci.txt	38/139013
 house@the-three-musketeers.txt	108/144967
 house@ulisses.txt	171/174695
-}}}
+```
 
 Convinced that we have what we need to calculate the TF-IDF, the last job will provide the calculation we want. As described in the class implementation, the total number of documents is not calculated using the Jobs, but using the trick of counting the number of documents a priori from the file-system. This is passed as a job configuration property  "numberOfDocsInCorpus" provided to the Job. The execution of the Job produces the weights, also described as "scores" for the tf-idf of each term in the output directory with [0,1] chosen during the job submission:
 
-{{{
+```
 hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ grep "^mouse@" /tmp/tfidf-result/part-r-00000 
 mouse@adventures-huckleberry-finn.txt	[6/10 , 1/68340 , 0.00000325]
 mouse@the-bible-old-new-testments.txt	[6/10 , 2/474670 , 0.00000093]
@@ -972,6 +970,6 @@ mouse@ulisses.txt	[6/10 , 3/174695 , 0.00000381]
 mouse@the-three-musketeers.txt	[6/10 , 1/144967 , 0.00000153]
 mouse@the-count-of-monte-cristo.txt	[6/10 , 1/290696 , 0.00000076]
 mouse@les-liserables.txt	[6/10 , 14/355147 , 0.00000875]
-}}}
+```
 
 Note that the output contains the name of the term in a given document, and then the values of the calculation: the document frequency, the term frequency and the TF-IDF of the term in that document. As described above, rarer terms must have higher values as it is the case of the term "mouse" in the document "les-liserables.txt" when compared to the same term in the document "the-three-musketeers.txt".

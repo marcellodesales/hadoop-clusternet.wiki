@@ -1,7 +1,5 @@
-#summary This wiki describes steps to debug hadoop jobs using Eclipse.
-#labels debug,hadoop,eclipse
 
-= Introduction =
+# Introduction 
 
 Debugging Hadoop MapReduce jobs may seem very difficult when you are dealing with a large cluster. The suggestion is to use a smaller dataset in a local centralized environment. You can also add counters to the log or print to the standard out in order to verify conditions to the problems.
 
@@ -9,11 +7,11 @@ Hadoop provides a class called "mapred.LocalJobRunner" that can be used to run t
 
 In order to debug a Hadoop job, make sure you have first started the cluster using the command "runtime/bin/start-all.sh" using the local configuration of a single server, as described by the external link "Single Cluster Setup Reference".
 
-== Hadoop Configuration ==
+## Hadoop Configuration 
 
 The strategy for testing MapReduce jobs locally is to first create unit tests for both the map and reduce classes. However, when you get strange results in the output of your job you may thing about debugging. Using a smaller dataset in the local file-system may reduce your problem scope, and thus, make it easier to find the problem. You can provide the command "hadoop jar" a configuration that sets the local disk as the file-system to use. Here's an example of such configuration, located at "clusternet/conf/hadoop-local.xml":
 
-{{{
+```
 <?xml version="1.0" ?>
 <configuration>
 
@@ -29,19 +27,19 @@ The strategy for testing MapReduce jobs locally is to first create unit tests fo
 
 </configuration>
 
-}}}
+```
 
 In order to provide this configuration during the Hadoop job submission, you can provide the configuration as a parameter to the job submission as follows:
 
-{{{
+```
 hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ /u1/clusternet-working/runtime/bin/hadoop jar dooplogs.jar tfidf.WordsInCorpusTFIDF 
 -conf /u1/clusternet-working/conf/hadoop-local.xml /tmp/books /tmp/tfidf-result
-}}}
+```
 
 The execution of the Hadoop job will now use the class "mapred.LocalJobRunner", which will be running the job using the local file-system as specified by the configuration parameter "fs.default.name" along with the job tracker "mapred.job.tracker". The output of the command must be similar to the following:
 
-{{{
-10/12/31 09:32:40 INFO jvm.JvmMetrics: Initializing JVM Metrics with processName=JobTracker, sessionId=
+```
+10/12/31 09:32:40 INFO jvm.JvmMetrics: Initializing JVM Metrics with processName=JobTracker, sessionId
 10/12/31 09:32:40 INFO input.FileInputFormat: Total input paths to process : 10
 10/12/31 09:32:40 INFO mapred.JobClient: Running job: job_local_0001
 10/12/31 09:32:40 INFO mapred.MapTask: io.sort.mb = 100
@@ -69,39 +67,39 @@ The execution of the Hadoop job will now use the class "mapred.LocalJobRunner", 
 10/12/31 09:32:48 INFO mapred.MapTask: Finished spill 0
 ...
 ...
-}}}
+```
 
-== HADOOP_OPTS with Debugger Information ==
+## HADOOP_OPTS with Debugger Information 
 
 In order to configure the mapred.LocalJobRunner thread to be intercepted by a debugger, you may need to configure the environment variable "HADOOP_OPTS" with the debugging information.
 
-{{{
+```
 export HADOOP_OPTS="-agentlib:jdwp=transport=dt_socket,server=y,suspend=y,address=5000"
-}}}
+```
 
 The environment variable "HADOOP_OPTS" will be captured by any execution from "runtime/bin/hadoop" command, and therefore, **you may only execute it when submitting a Hadoop job.**The option interested for you to debug the job on Eclipse is the "address=5000". Change the port number as your preference. The option "suspend=y" tells the JVM to suspend its execution until a debugger have been attached to the executing job at the given port number.
 
 Running the command in the terminal and verifying its value:
 
-{{{
+```
 hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ 
 export HADOOP_OPTS="-agentlib:jdwp=transport=dt_socket,server=y,suspend=y,address=5000"
 
 hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ echo $HADOOP_OPTS
 -agentlib:jdwp=transport=dt_socket,server=y,suspend=y,address=5000
-}}}
+```
 
-== Starting the Suspended Hadoop MapReduce Job"
+## Starting the Suspended Hadoop MapReduce Job"
 
 After you have configured the HADOOP_OPTS environment variable, you can submit the hadoop job using the regular command. For instance, try running the TF-IDF example as follows:
 
-{{{
+```
 hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ /u1/clusternet-working/runtime/bin/hadoop jar dooplogs.jar tfidf.WordsInCorpusTFIDF 
 -conf /u1/clusternet-working/conf/hadoop-local.xml /tmp/books /tmp/tfidf-result
 Listening for transport dt_socket at address: 5000
-}}}
+```
 
-== Configuring Eclipse ==
+## Configuring Eclipse 
 
 In order to debug the job, you must have created a Java Project for your Hadoop MapReduce classes and added all the necessary library. Once you have the source-code without compilation problems, you may add a remote debugger.
 
@@ -111,18 +109,18 @@ http://www.ibm.com/developerworks/library/os-ecbug/fig10.jpg
 
 Once you click in the button "Debug", the debugger will be attached to the Hadoop job you have submitted and the execution of the job will continue.
 
-{{{
+```
 hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ /u1/clusternet-working/runtime/bin/hadoop jar dooplogs.jar tfidf.WordsInCorpusTFIDF 
 -conf /u1/clusternet-working/conf/hadoop-local.xml /tmp/books /tmp/tfidf-result
 Listening for transport dt_socket at address: 5000
 
-10/12/31 09:32:40 INFO jvm.JvmMetrics: Initializing JVM Metrics with processName=JobTracker, sessionId=
+10/12/31 09:32:40 INFO jvm.JvmMetrics: Initializing JVM Metrics with processName=JobTracker, sessionId
 10/12/31 09:32:40 INFO input.FileInputFormat: Total input paths to process : 10
 10/12/31 09:32:40 INFO mapred.JobClient: Running job: job_local_0001
 10/12/31 09:32:40 INFO mapred.MapTask: io.sort.mb = 100
 ...
 ...
-}}}
+```
 
 From this point on, the execution of the job will be suspended in the face of any breakpoint you have added into you classes. The following screenshot shows the breakpoint added to the WordsForDocsReducer class during the execution of the job above on port 5000.
 
