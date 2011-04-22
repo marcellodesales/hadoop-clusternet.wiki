@@ -15,29 +15,14 @@ tf = # terms t in (d) / total # of terms in (d) = tf
 idf = log_10( # documents in Corpus / df (t) ) = log_10(N/dft)
 }}}
 
-{{{
-The term frequency of term (t) in document (d) is defined as the number of times that (t) occurs in (d). We want to use tf when computing query-document match scores. But how? 
-Raw term frequency is not what we want: A document with 10 occurrences of the term is more relevant than a document with one occurrence of the term. But not 10 times more
-relevant. Relevance does not increase proportionally with term frequency.
-}}}
+_
+The term frequency of term (t) in document (d) is defined as the number of times that (t) occurs in (d). We want to use tf when computing query-document match scores. But how? Raw term frequency is not what we want: A document with 10 occurrences of the term is more relevant than a document with one occurrence of the term. But not 10 times more relevant. Relevance does not increase proportionally with term frequency._
 
-{{{
-Document frequency is related to how many documents a term appeared. Rare terms are more informative than frequent terms, on the contrary to stop words. Consider a term in
-the query that is rare in the collection (e.g.,arachnocentric), a document containing this term is very likely to be relevant to the query for "arachnocentric". We want a
-high weight for rare terms like "arachnocentric".
-}}}
+_Document frequency is related to how many documents a term appeared. Rare terms are more informative than frequent terms, on the contrary to stop words. Consider a term in the query that is rare in the collection (e.g.,arachnocentric), a document containing this term is very likely to be relevant to the query for "arachnocentric". We want a high weight for rare terms like "arachnocentric"._
 
-{{{
-Consider a query term that is frequent in the collection (e.g., high, increase, line) A document containing such a term is more likely to be relevant than a document that
-doesn’t, but it’s not a sure indicator of relevance. We will use document frequency (df) to capture this in the score. For frequent terms, we want positive weights for words
-like high, increase, and line, but lower weights than for rare terms. df (≤N) is the number of documents that contain the term.
-}}}
+_Consider a query term that is frequent in the collection (e.g., high, increase, line) A document containing such a term is more likely to be relevant than a document that doesn’t, but it’s not a sure indicator of relevance. We will use document frequency (df) to capture this in the score. For frequent terms, we want positive weights for words like high, increase, and line, but lower weights than for rare terms. df (≤N) is the number of documents that contain the term._
 
-{{{
-idf (inverse document frequency) of (t) is use log(N/dft) instead of N/dft to “dampen” the effect of idf. The tf-idf weight of a term is the product of its tf weight and its
-idf weight. Best known weighting scheme in information retrieval. Note: the “-” in tf-idf is a hyphen, not a minus sign! tf-idf weighting increases with the number of
-occurrences within a document and increases with the rarity of the term in the collection.
-}}}
+_idf (inverse document frequency) of (t) is use log(N/dft) instead of N/dft to “dampen” the effect of idf. The tf-idf weight of a term is the product of its tf weight and its idf weight. Best known weighting scheme in information retrieval. Note: the “-” in tf-idf is a hyphen, not a minus sign! tf-idf weighting increases with the number of occurrences within a document and increases with the rarity of the term in the collection._
 
 == The input data ==
 
