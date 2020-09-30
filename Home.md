@@ -13,14 +13,13 @@ tf = # terms t in (d) / total # of terms in (d) = tf
 idf = log_10( # documents in Corpus / df (t) ) = log_10(N/dft)
 ```
 
-_
-The term frequency of term (t) in document (d) is defined as the number of times that (t) occurs in (d). We want to use tf when computing query-document match scores. But how? Raw term frequency is not what we want: A document with 10 occurrences of the term is more relevant than a document with one occurrence of the term. But not 10 times more relevant. Relevance does not increase proportionally with term frequency._
+The term frequency of term (t) in document (d) is defined as the number of times that (t) occurs in (d). We want to use tf when computing query-document match scores. But how? Raw term frequency is not what we want: A document with 10 occurrences of the term is more relevant than a document with one occurrence of the term. But not 10 times more relevant. Relevance does not increase proportionally with term frequency.
 
-_Document frequency is related to how many documents a term appeared. Rare terms are more informative than frequent terms, on the contrary to stop words. Consider a term in the query that is rare in the collection (e.g.,arachnocentric), a document containing this term is very likely to be relevant to the query for "arachnocentric". We want a high weight for rare terms like "arachnocentric"._
+Document frequency is related to how many documents a term appeared. Rare terms are more informative than frequent terms, on the contrary to stop words. Consider a term in the query that is rare in the collection (e.g.,arachnocentric), a document containing this term is very likely to be relevant to the query for "arachnocentric". We want a high weight for rare terms like "arachnocentric".
 
-_Consider a query term that is frequent in the collection (e.g., high, increase, line) A document containing such a term is more likely to be relevant than a document that doesn’t, but it’s not a sure indicator of relevance. We will use document frequency (df) to capture this in the score. For frequent terms, we want positive weights for words like high, increase, and line, but lower weights than for rare terms. df (≤N) is the number of documents that contain the term._
+Consider a query term that is frequent in the collection (e.g., high, increase, line) A document containing such a term is more likely to be relevant than a document that doesn’t, but it’s not a sure indicator of relevance. We will use document frequency (df) to capture this in the score. For frequent terms, we want positive weights for words like high, increase, and line, but lower weights than for rare terms. df (≤N) is the number of documents that contain the term.
 
-_idf (inverse document frequency) of (t) is use log(N/dft) instead of N/dft to “dampen” the effect of idf. The tf-idf weight of a term is the product of its tf weight and its idf weight. Best known weighting scheme in information retrieval. Note: the “-” in tf-idf is a hyphen, not a minus sign! tf-idf weighting increases with the number of occurrences within a document and increases with the rarity of the term in the collection._
+idf (inverse document frequency) of (t) is use log(N/dft) instead of N/dft to “dampen” the effect of idf. The tf-idf weight of a term is the product of its tf weight and its idf weight. Best known weighting scheme in information retrieval. Note: the “-” in tf-idf is a hyphen, not a minus sign! tf-idf weighting increases with the number of occurrences within a document and increases with the rarity of the term in the collection.
 
 ## The input data 
 
@@ -57,9 +56,9 @@ We can divide the implementation into steps for each phase. Let's take each part
 
 In order to calculate the term frequency, we need to construct the word count for the term frequency. Then, to calculate the idf we need to count the total number of terms in a document, as well as the total number of documents in the corpus.
 
- # Term Frequency: Count how many times a given term occurs in a document.
- # Word count in documents: count the total number of terms in document
- # Total Number of documents: with the calculation of the tf-idf,
+* Term Frequency: Count how many times a given term occurs in a document.
+* Word count in documents: count the total number of terms in the document
+* Total Number of documents: with the calculation of the tf-idf,
 
 ### Term Frequency 
 
@@ -78,7 +77,7 @@ The class WordFrequenceInDocument is a driver containing the Mapper and Reducer 
 
 The implementation of the classes are below. The output of the processing will be created at the directory "1-word-freq" of the file-system selected by the configuration or overwritten by the "-conf" parameter. The Google stopwords are used to filter the input and discard any occurrence of them in the calculation. 
 
-```
+```java
 package tfidf;
 
 import java.io.IOException;
@@ -262,7 +261,7 @@ The processing of the word counts is saved in the directory "2-word-counts". The
  * REDUCE: [term-1@book.txt, 23/TOTAL in book.txt, term-2@book.txt 13/TOTAL, ...] 
 ```
 
-```
+```java
 package tfidf;
 
 import java.io.IOException;
@@ -389,7 +388,7 @@ public class WordCountsInDocuments extends Configured implements Tool {
 The document frequency and the calculation of the TF-IDF is implemented in the following class:
 
 ```
-http://hadoop-clusternet.googlecode.com/svn-history/r36/trunk/clusternet/apps/dooplogs/src/tfidf/WordsInCorpusTFIDF.java
+https://github.com/marcellodesales/hadoop-clusternet/blob/master/apps/dooplogs/src/tfidf/WordsInCorpusTFIDF.java
 ```
 
 The input will consider the output of the previous job in the directory "2-word-counts" and output the results into the directory chosen by the user as the second parameter to the application. Actually, the user will be running this class with the hadoop client. The calculation is implemented in the Reducer class and uses a trick to get the total number of documents in the corpus: using the file-system class to retrieve the total number of documents in the directory.
@@ -401,7 +400,7 @@ The input will consider the output of the previous job in the directory "2-word-
 
 Take a look at the implementation of the main method of this class to verify the arguments are used and how the configuration parameter is sent from the job to the executing Reducer class.
 
-```
+```java
 package tfidf;
 
 import java.io.IOException;
@@ -621,7 +620,7 @@ public class WordsInCorpusTFIDF extends Configured implements Tool {
 
 In the application directory, run the "ant" application to compile and package the MapReduce job in a "jar".
 
-```
+```shell
 hadoop@puppet-master:/u1/clusternet-working/apps/dooplogs$ ant
 Buildfile: /u1/clusternet-working/apps/dooplogs/build.xml
 
